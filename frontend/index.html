@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Guardería | Puerto Don Santiago</title><link rel="stylesheet" href="/css/styles.css"><script type="module" src="/js/app.js"></script></head>
+<body>
+<header class="header"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M12 6v15M8 9h8M3 13v3c0 3 4 5 9 5s9-2 9-5v-3M3 13l3 3M21 13l-3 3"/></svg>PUERTO DON SANTIAGO</div><small>Gestión interna · Guardería náutica</small></header>
+<main class="contenedor">
+<section class="encabezado-panel"><div><p class="eyebrow">CONTROL DE EMBARCACIONES</p><h1>Guardería náutica</h1><p class="subtitulo">Consulta y actualiza el registro de las lanchas.</p></div><button class="btn btn-principal" id="nuevo">＋ Nueva lancha</button></section>
+<section class="resumen" aria-label="Resumen"><div class="indicador"><span>Total registradas</span><strong id="total">—</strong></div><div class="indicador"><span>En guardería</span><strong id="guarderia">—</strong></div><div class="indicador"><span>En revisión</span><strong id="revision">—</strong></div><div class="indicador"><span>Fuera del puerto</span><strong id="fuera">—</strong></div></section>
+<div class="filtros"><input class="buscador" id="buscar" type="search" aria-label="Buscar embarcaciones" placeholder="Buscar por cliente, lancha o patente…"><select id="filtro" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option>En guardería</option><option>En revisión</option><option>Fuera del puerto</option></select></div>
+<p id="mensaje" role="status" class="resultados">Cargando…</p><section class="lanchas-grid" id="lista" aria-label="Embarcaciones"></section>
+<nav class="paginacion" aria-label="Paginación"><button class="btn btn-secundario" id="anterior">Anterior</button><span id="pagina"></span><button class="btn btn-secundario" id="siguiente">Siguiente</button></nav>
+</main>
+<dialog class="modal" id="modal" aria-labelledby="titulo-modal"><div class="modal-header"><h2 id="titulo-modal">Registrar lancha</h2><button class="cerrar" id="cerrar" aria-label="Cerrar">×</button></div>
+<form id="formulario"><div class="form-grid">
+<label class="campo"><span>Cliente *</span><input name="cliente" maxlength="120" required></label>
+<label class="campo"><span>Nombre o tipo de lancha *</span><input name="nombre" maxlength="100" required></label>
+<label class="campo"><span>Patente de lancha *</span><input name="patente" maxlength="20" pattern="[A-Za-z0-9\-]{2,20}" required></label>
+<label class="campo"><span>Marca</span><input name="marca" maxlength="80"></label>
+<label class="campo"><span>Color</span><input name="color" maxlength="60"></label>
+<label class="campo"><span>Ubicación</span><input name="ubicacion" maxlength="100" placeholder="Ej. Sector A-12"></label>
+<label class="campo"><span>Estado</span><select name="estado"><option>En guardería</option><option>En revisión</option><option>Fuera del puerto</option></select></label>
+<label class="campo"><span>Condición física</span><select name="condicion"><option>Sin revisar</option><option>Buena</option><option>Con observaciones</option></select></label>
+<label class="campo"><span>Situación del carro</span><select name="carro"><option>Sin confirmar</option><option>Sin carro</option><option>Guardería</option><option>Playa</option><option>Se lo llevó</option></select></label>
+<label class="campo" id="campo-carro"><span>Patente del carro</span><input name="patente_carro" maxlength="20" pattern="[A-Za-z0-9\-]{2,20}"></label>
+<label class="campo campo-completo"><span>Combustible (%)</span><input type="number" name="combustible" min="0" max="100" step="1" placeholder="Dejar vacío si se desconoce"></label>
+<label class="campo campo-completo"><span>Inventario a bordo</span><textarea name="inventario" maxlength="4000" placeholder="Ej. 4 chalecos, 1 ancla…"></textarea></label>
+<label class="campo campo-completo"><span>Observaciones</span><textarea name="notas" maxlength="4000" placeholder="Daños, detalles o información relevante…"></textarea></label>
+</div><p id="error" role="alert" class="error"></p><div class="form-acciones"><button class="btn btn-secundario" type="button" id="cancelar">Cancelar</button><button class="btn btn-principal" type="submit" id="guardar">Guardar lancha</button></div></form>
+</dialog>
+<dialog class="modal" id="modal-historial" aria-labelledby="historial-titulo"><div class="modal-header"><h2 id="historial-titulo">Historial</h2><button class="cerrar" id="cerrar-historial" aria-label="Cerrar historial">×</button></div><div id="historial-lista"></div></dialog>
+</body></html>
