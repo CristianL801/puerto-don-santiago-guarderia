@@ -1,7 +1,7 @@
 import {api} from './api.js';
 const $ = id => document.getElementById(id);
 const form = $('formulario'), modal = $('modal');
-let lanchas = [], pagina = 1, editando = null;
+let lanchas = [], pagina = 1, editando = null, generacion = 0;
 const porPagina = 12;
 const el = (tag, text, clase) => { const e = document.createElement(tag); if(text !== undefined) e.textContent = text; if(clase) e.className = clase; return e; };
 const normalizar = s => String(s ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -29,12 +29,40 @@ function render(){
  if(!lista.length) $('lista').append(el('div',lanchas.length?'No se encontraron embarcaciones.':'Aún no hay lanchas registradas. Presiona Nueva lancha para comenzar.','vacio'));
  $('mensaje').textContent=`${lista.length} embarcaciones encontradas`;$('pagina').textContent=`Página ${pagina} de ${paginas}`;$('anterior').disabled=pagina===1;$('siguiente').disabled=pagina===paginas;
 }
-async function cargar(){try{lanchas=await api('/lanchas');render();}catch(e){$('mensaje').textContent='Error al cargar: '+e.message;}}
+async function cargar(){const g=generacion;try{const datos=await api('/lanchas');if(g!==generacion||$('panel').hidden)return;lanchas=datos;render();}catch(e){if(g===generacion)$('mensaje').textContent='Error al cargar: '+e.message;}}
 function carro(){const input=form.elements.patente_carro;const oculto=form.elements.carro.value==='Sin carro';$('campo-carro').hidden=oculto;input.disabled=oculto;if(oculto)input.value='';}
 function abrir(l=null){editando=l?.id ?? null;form.reset();$('error').textContent='';$('titulo-modal').textContent=l?'Ficha de embarcación':'Registrar lancha';if(l) for(const [k,v] of Object.entries(l)){if(form.elements.namedItem(k))form.elements.namedItem(k).value=v??'';}carro();modal.showModal();}
-async function historial(l){const d=$('modal-historial'), cont=$('historial-lista');$('historial-titulo').textContent='Historial · '+l.patente;cont.replaceChildren(el('p','Cargando…'));d.showModal();try{const registros=await api(`/lanchas/${l.id}/historial`);cont.replaceChildren(...registros.map(r=>{const item=el('article',undefined,'historial-item');item.append(el('strong',r.accion+' · '+fecha(r.fecha)));for(const [k,v] of [['Cliente',r.datos.cliente],['Estado',r.datos.estado],['Condición',r.datos.condicion],['Combustible',r.datos.combustible===null?'Sin medir':r.datos.combustible+'%'],['Inventario',r.datos.inventario],['Observaciones',r.datos.notas]])item.append(el('p',`${k}: ${v||'—'}`));return item;}));}catch(e){cont.replaceChildren(el('p',e.message,'error'));}}
+async function historial(l){const g=generacion;const d=$('modal-historial'), cont=$('historial-lista');$('historial-titulo').textContent='Historial · '+l.patente;cont.replaceChildren(el('p','Cargando…'));d.showModal();try{const registros=await api(`/lanchas/${l.id}/historial`);if(g!==generacion||!d.open)return;cont.replaceChildren(...registros.map(r=>{const item=el('article',undefined,'historial-item');item.append(el('strong',r.accion+' · '+fecha(r.fecha)));for(const [k,v] of [['Responsable',r.datos.responsable?.nombre ? `${r.datos.responsable.nombre} (${r.datos.responsable.username})` : 'Sin registro de usuario'],['Cliente',r.datos.cliente],['Estado',r.datos.estado],['Condición',r.datos.condicion],['Combustible',r.datos.combustible===null?'Sin medir':r.datos.combustible+'%'],['Inventario',r.datos.inventario],['Observaciones',r.datos.notas]])item.append(el('p',`${k}: ${v||'—'}`));return item;}));}catch(e){cont.replaceChildren(el('p',e.message,'error'));}}
 $('nuevo').onclick=()=>abrir();$('cerrar').onclick=$('cancelar').onclick=()=>modal.close();$('cerrar-historial').onclick=()=>$('modal-historial').close();form.elements.carro.onchange=carro;
 for(const name of ['patente','patente_carro'])form.elements[name].addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g,'');});
 $('buscar').oninput=$('filtro').onchange=()=>{pagina=1;render();};$('anterior').onclick=()=>{pagina--;render();};$('siguiente').onclick=()=>{pagina++;render();};
 form.onsubmit=async e=>{e.preventDefault();$('guardar').disabled=true;$('error').textContent='';const datos=Object.fromEntries(new FormData(form));datos.patente_carro??='';datos.combustible=datos.combustible===''?null:Number(datos.combustible);try{await api(editando?`/lanchas/${editando}`:'/lanchas',{method:editando?'PUT':'POST',body:JSON.stringify(datos)});modal.close();await cargar();}catch(e){$('error').textContent=e.message;}finally{$('guardar').disabled=false;}};
-cargar();
+
+function mostrarAcceso(mensaje='') {
+  generacion++; $('nombre-usuario').textContent=''; $('historial-titulo').textContent='Historial';
+  for (const id of ['modal','modal-historial']) if ($(id).open) $(id).close();
+  form.reset(); $('historial-lista').replaceChildren();
+  lanchas=[]; pagina=1; render(); $('panel').hidden=true; $('cuenta').hidden=true;
+  $('acceso').hidden=false; $('verificando').hidden=true; $('login').hidden=false;
+  $('login').reset(); $('error-login').textContent=mensaje;
+}
+async function mostrarPanel(perfil) {
+  generacion++;
+  $('acceso').hidden=true; $('panel').hidden=false; $('cuenta').hidden=false;
+  $('nombre-usuario').textContent=`${perfil.nombre} · ${perfil.rol==='admin'?'Administrador':'Operario'}`;
+  await cargar();
+}
+$('login').onsubmit=async e=>{
+  e.preventDefault(); $('entrar').disabled=true; $('error-login').textContent='';
+  try {const perfil=await api('/auth/login',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(e.target)))});e.target.reset();await mostrarPanel(perfil);}
+  catch(err){$('error-login').textContent=err.message;}
+  finally{$('entrar').disabled=false;}
+};
+$('salir').onclick=async()=>{
+  $('salir').disabled=true;
+  try{await api('/auth/logout',{method:'POST'});mostrarAcceso();}
+  catch(e){$('mensaje').textContent='No se pudo cerrar la sesión: '+e.message;}
+  finally{$('salir').disabled=false;}
+};
+window.addEventListener('sesion-vencida',()=>mostrarAcceso('Tu sesión terminó. Ingresa nuevamente.'));
+(async()=>{try{await mostrarPanel(await api('/auth/me'));}catch(e){mostrarAcceso();}})();

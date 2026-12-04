@@ -90,3 +90,11 @@ progress::-moz-progress-bar { background: var(--turquesa-oscuro); border-radius:
 }
 .eyebrow{font-size:12px;letter-spacing:1.6px;font-weight:750;color:var(--texto-secundario);margin-bottom:8px}.resumen{grid-template-columns:repeat(4,minmax(0,1fr))}.lanchas-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.tarjeta-acciones{gap:8px;flex-wrap:wrap}.tarjeta-acciones .btn{font-size:13px;padding:9px 13px}.notas{font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}.paginacion{display:flex;gap:14px;align-items:center;justify-content:center;margin:26px 0;font-size:14px}.error{color:var(--error);font-size:14px;margin:12px 0 0}.historial-item{background:var(--blanco);padding:16px;border-radius:16px;margin-bottom:12px;overflow-wrap:anywhere}.historial-item p{margin:6px 0;font-size:14px}.vacio{grid-column:1/-1;text-align:center;padding:48px 12px;background:var(--blanco);border-radius:20px;color:var(--texto-secundario)}
 @media(max-width:1000px){.lanchas-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.resumen{grid-template-columns:repeat(2,minmax(0,1fr))}.lanchas-grid{grid-template-columns:1fr}.brand{font-size:16px}.indicador{padding:14px}.indicador strong{font-size:25px}}
+
+/* Acceso individual — mismos colores del panel */
+.acceso{min-height:calc(100dvh - 90px);display:grid;place-items:center;padding:24px;}
+.login-card{width:min(100%,410px);background:var(--blanco);border-radius:26px;padding:clamp(24px,5vw,36px);box-shadow:var(--sombra);display:grid;gap:16px;}
+.login-card h1,.login-card .subtitulo{text-align:center;margin:0;}.login-card h1{font-size:26px;}
+.login-icon{justify-self:center;background:#d9eae3;color:var(--turquesa-oscuro);border-radius:50%;width:62px;height:62px;display:grid;place-items:center;font-size:30px;}
+.login-card .error:empty{display:none;}.login-card .btn{width:100%;}
+.cuenta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:14px;}.btn-salir{background:transparent;border:1px solid var(--arena);color:var(--arena);padding:8px 14px;}.btn-salir:hover{background:rgba(255,255,255,.1);}

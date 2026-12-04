@@ -32,3 +32,21 @@ class Historial(Base):
     accion: Mapped[str] = mapped_column(String(20))
     fecha: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now)
     datos: Mapped[dict] = mapped_column(JSON)
+
+class Usuario(Base):
+    __tablename__ = 'usuarios'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    username: Mapped[str] = mapped_column(String(40), unique=True, index=True)
+    nombre: Mapped[str] = mapped_column(String(120))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    rol: Mapped[str] = mapped_column(String(20), default='operario')
+    activo: Mapped[bool] = mapped_column(default=True)
+    solo_prueba: Mapped[bool] = mapped_column(default=False)
+    intentos: Mapped[int] = mapped_column(default=0)
+    bloqueado_hasta: Mapped[int] = mapped_column(default=0)
+
+class Sesion(Base):
+    __tablename__ = 'sesiones'
+    token_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    usuario_id: Mapped[int] = mapped_column(ForeignKey('usuarios.id'), index=True)
+    expira: Mapped[int] = mapped_column(index=True)

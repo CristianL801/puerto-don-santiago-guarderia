@@ -1,8 +1,15 @@
 <!doctype html>
 <html lang="es-CL"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Guardería | Puerto Don Santiago</title><link rel="stylesheet" href="/css/styles.css"><script type="module" src="/js/app.js"></script></head>
 <body>
-<header class="header"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M12 6v15M8 9h8M3 13v3c0 3 4 5 9 5s9-2 9-5v-3M3 13l3 3M21 13l-3 3"/></svg>PUERTO DON SANTIAGO</div><small>Gestión interna · Guardería náutica</small></header>
-<main class="contenedor">
+<header class="header"><div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4" r="2"/><path d="M12 6v15M8 9h8M3 13v3c0 3 4 5 9 5s9-2 9-5v-3M3 13l3 3M21 13l-3 3"/></svg>PUERTO DON SANTIAGO</div><div class="cuenta" id="cuenta" hidden><span id="nombre-usuario"></span><button class="btn btn-salir" id="salir">Cerrar sesión</button></div></header>
+<section id="acceso" class="acceso" aria-labelledby="titulo-acceso">
+<form id="login" class="login-card" hidden>
+<div class="login-icon" aria-hidden="true">⚓</div><h1 id="titulo-acceso">Guardería náutica</h1><p class="subtitulo">Acceso exclusivo al personal autorizado</p>
+<label class="campo"><span>Usuario</span><input name="username" autocomplete="username" maxlength="40" required placeholder="Ej. Admin"></label>
+<label class="campo"><span>Contraseña</span><input name="password" type="password" autocomplete="current-password" maxlength="256" required></label>
+<p class="error" id="error-login" role="alert"></p><button class="btn btn-principal" id="entrar" type="submit">Iniciar sesión</button>
+</form><p id="verificando" role="status">Verificando sesión…</p></section>
+<main class="contenedor" id="panel" hidden>
 <section class="encabezado-panel"><div><p class="eyebrow">CONTROL DE EMBARCACIONES</p><h1>Guardería náutica</h1><p class="subtitulo">Consulta y actualiza el registro de las lanchas.</p></div><button class="btn btn-principal" id="nuevo">＋ Nueva lancha</button></section>
 <section class="resumen" aria-label="Resumen"><div class="indicador"><span>Total registradas</span><strong id="total">—</strong></div><div class="indicador"><span>En guardería</span><strong id="guarderia">—</strong></div><div class="indicador"><span>En revisión</span><strong id="revision">—</strong></div><div class="indicador"><span>Fuera del puerto</span><strong id="fuera">—</strong></div></section>
 <div class="filtros"><input class="buscador" id="buscar" type="search" aria-label="Buscar embarcaciones" placeholder="Buscar por cliente, lancha o patente…"><select id="filtro" aria-label="Filtrar por estado"><option value="">Todos los estados</option><option>En guardería</option><option>En revisión</option><option>Fuera del puerto</option></select></div>
