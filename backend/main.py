@@ -8,10 +8,12 @@ from .database import get_db, ROOT
 from .models import Lancha, Historial, Usuario, now
 from .auth import router, usuario_actual, proteger_escritura, crear_tablas
 from .schemas import LanchaDatos, LanchaSalida, HistorialSalida
+from .auth import produccion
 
 @asynccontextmanager
 async def lifespan(app):
-    crear_tablas()
+    if not produccion():
+        crear_tablas()
     yield
 
 app = FastAPI(title='Puerto Don Santiago | Guardería', version='0.1.1', lifespan=lifespan)

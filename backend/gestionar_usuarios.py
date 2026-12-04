@@ -32,8 +32,8 @@ def main():
             password = getpass('Contraseña: ')
             if password != getpass('Repetir contraseña: '):
                 parser.error('Las contraseñas no coinciden.')
-            if not (4 if args.prueba else 12) <= len(password) <= 256 or password.isspace():
-                parser.error('Usa entre 12 y 256 caracteres (4 solo en modo prueba).')
+            if len(password) != 4 or not password.isascii() or not password.isdigit():
+                parser.error('El PIN debe contener exactamente 4 números.')
             if args.accion == 'crear':
                 nombre = (args.nombre or username).strip()
                 if not nombre or len(nombre) > 120:
